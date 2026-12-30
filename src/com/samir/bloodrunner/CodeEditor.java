@@ -6,6 +6,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Handler;
+import android.os.SystemClock;
 import android.text.Editable;
 import android.text.Layout;
 import android.text.Spannable;
@@ -60,6 +61,25 @@ public class CodeEditor extends android.widget.EditText {
     private boolean highlightPending;
     private final Runnable highlightRunnable = this::highlightNow;
 
+    // Undo / redo snapshots (text + selection), coalescing rapid typing bursts.
+    private static final int MAX_UNDO = 100;
+    private static final long COALESCE_MS = 700L;
+    private static final class Snap {
+        final String text;
+        final int start, end;
+        Snap(String text, int start, int end) {
+            this.text = text;
+            this.start = start;
+            this.end = end;
+        }
+    }
+    private final List<Snap> undoStack = new ArrayList<>();
+    private final List<Snap> redoStack = new ArrayList<>();
+    private String lastText = "";
+    private int beforeSelStart = 0, beforeSelEnd = 0;
+    private long lastPushTime = 0;
+    private boolean suppressHistory = false;
+
     public CodeEditor(Context context) {
         super(context);
         init();
@@ -83,10 +103,77 @@ public class CodeEditor extends android.widget.EditText {
         setHorizontallyScrolling(true);
         updateGutterWidth();
         addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { scheduleHighlight(); }
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+                beforeSelStart = getSelectionStart();
+                beforeSelEnd = getSelectionEnd();
+                scheduleHighlight();
+            }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
+                recordEdit(s.toString());
+            }
             @Override public void afterTextChanged(Editable s) {}
         });
+    }
+
+    private void recordEdit(String now) {
+        if (suppressHistory) {
+            lastText = now;
+            return;
+        }
+        long t = SystemClock.uptimeMillis();
+        if (undoStack.isEmpty() || t - lastPushTime > COALESCE_MS
+                || Math.abs(now.length() - lastText.length()) > 1) {
+            undoStack.add(new Snap(lastText, beforeSelStart, beforeSelEnd));
+            if (undoStack.size() > MAX_UNDO) undoStack.remove(0);
+            lastPushTime = t;
+        }
+        redoStack.clear();
+        lastText = now;
+    }
+
+    /** Programmatic document load: replaces text and starts a fresh undo history. */
+    public void setDocumentText(String text) {
+        suppressHistory = true;
+        setText(text);
+        suppressHistory = false;
+        lastText = text == null ? "" : text;
+        undoStack.clear();
+        redoStack.clear();
+        lastPushTime = 0;
+        setSelection(lastText.length());
+        highlightNow();
+    }
+
+    public boolean canUndo() { return !undoStack.isEmpty(); }
+    public boolean canRedo() { return !redoStack.isEmpty(); }
+
+    public boolean undo() {
+        if (undoStack.isEmpty()) return false;
+        redoStack.add(new Snap(getText().toString(), getSelectionStart(), getSelectionEnd()));
+        Snap prev = undoStack.remove(undoStack.size() - 1);
+        applySnap(prev);
+        return true;
+    }
+
+    public boolean redo() {
+        if (redoStack.isEmpty()) return false;
+        undoStack.add(new Snap(getText().toString(), getSelectionStart(), getSelectionEnd()));
+        Snap next = redoStack.remove(redoStack.size() - 1);
+        applySnap(next);
+        return true;
+    }
+
+    private void applySnap(Snap snap) {
+        suppressHistory = true;
+        setText(snap.text);
+        suppressHistory = false;
+        lastText = snap.text;
+        lastPushTime = 0;
+        int len = snap.text.length();
+        int s = Math.max(0, Math.min(snap.start, len));
+        int e = Math.max(0, Math.min(snap.end, len));
+        setSelection(s, e);
+        highlightNow();
     }
 
     public void setSelectionListener(SelectionListener l) { this.selectionListener = l; }

@@ -7,7 +7,10 @@
         <View android:layout_width="0.0dp" android:layout_height="1.0dp" android:layout_weight="1.0" />
         <TextView android:textSize="13.0sp" android:textColor="@color/text_white" android:gravity="center" android:id="@+id/btnRunTop" android:background="@drawable/bg_button" android:layout_width="wrap_content" android:layout_height="26.0dp" android:text="▶  Run" android:paddingStart="14.0dp" android:paddingEnd="14.0dp" />
     </LinearLayout>
-    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0">
+    <HorizontalScrollView android:id="@+id/toolbarBar" android:background="@color/panel_header" android:scrollbars="none" android:layout_width="match_parent" android:layout_height="38.0dp" android:fillViewport="true">
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@+id/editorToolbar" android:paddingStart="8.0dp" android:paddingEnd="8.0dp" android:layout_width="wrap_content" android:layout_height="match_parent" />
+    </HorizontalScrollView>
+    <LinearLayout android:orientation="horizontal" android:id="@+id/contentArea" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0">
         <LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@+id/activityBar" android:background="@color/activitybar_bg" android:paddingTop="8.0dp" android:layout_width="44.0dp" android:layout_height="match_parent">
             <ImageView android:id="@+id/navExplorer" android:padding="11.0dp" android:layout_width="44.0dp" android:layout_height="44.0dp" android:src="@drawable/ic_files" android:contentDescription="Explorer" />
             <ImageView android:id="@+id/navRun" android:padding="11.0dp" android:layout_width="44.0dp" android:layout_height="44.0dp" android:src="@drawable/ic_play" android:contentDescription="Run" />
@@ -21,9 +24,16 @@
                 </ScrollView>
             </LinearLayout>
             <LinearLayout android:orientation="vertical" android:id="@+id/panelRun" android:padding="14.0dp" android:visibility="gone" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0">
-                <TextView android:textSize="13.0sp" android:textColor="@color/text_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16.0dp" android:text="Run the active .blood program through the Blood compiler inside the private Ubuntu rootfs." />
-                <TextView android:textSize="14.0sp" android:textColor="@color/text_white" android:gravity="center" android:id="@+id/btnRunSide" android:background="@drawable/bg_button" android:layout_width="match_parent" android:layout_height="40.0dp" android:text="▶  Run" />
-                <TextView android:textSize="12.0sp" android:textColor="@color/text_muted" android:id="@+id/runHint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14.0dp" android:text="" />
+                <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+                    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView android:textSize="13.0sp" android:textColor="@color/text_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16.0dp" android:text="Run the active .blood program through the Blood compiler inside the private Ubuntu rootfs." />
+                        <TextView android:textSize="14.0sp" android:textColor="@color/text_white" android:gravity="center" android:id="@+id/btnRunSide" android:background="@drawable/bg_button" android:layout_width="match_parent" android:layout_height="40.0dp" android:text="▶  Run" />
+                        <TextView android:textSize="12.0sp" android:textColor="@color/text_muted" android:id="@+id/runHint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14.0dp" android:text="" />
+                        <TextView android:textSize="12.0sp" android:textColor="@color/text_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20.0dp" android:text="OUTPUT INPUT\nTap the output to open the keyboard. Typed lines are sent to the running program's input. If a program enables terminal mouse mode, taps on the output are sent as mouse clicks." />
+                        <TextView android:textSize="13.0sp" android:textColor="@color/text_white" android:gravity="center" android:id="@+id/btnCameraPermission" android:background="@drawable/bg_button_secondary" android:layout_width="match_parent" android:layout_height="38.0dp" android:layout_marginTop="18.0dp" android:text="Allow camera for output" />
+                        <TextView android:textSize="12.0sp" android:textColor="@color/text_muted" android:id="@+id/cameraStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8.0dp" android:text="Camera: not granted" />
+                    </LinearLayout>
+                </ScrollView>
             </LinearLayout>
             <LinearLayout android:orientation="vertical" android:id="@+id/panelSetup" android:padding="14.0dp" android:visibility="gone" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0">
                 <TextView android:textSize="13.0sp" android:textColor="@color/text_primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="14.0dp" android:text="Blood needs a 500 MB Linux toolchain. It downloads once over Wi-Fi and stays inside this app." />
@@ -40,12 +50,14 @@
             <com.samir.bloodrunner.CodeEditor android:textSize="13.0sp" android:textColor="@color/editor_fg" android:gravity="start|top" android:id="@+id/editor" android:background="@color/editor_bg" android:scrollbars="none" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0" android:inputType="textMultiLine|textNoSuggestions" android:imeOptions="flagNoFullscreen|flagNoExtractUi" android:fontFamily="monospace" />
         </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:orientation="vertical" android:id="@+id/outputPanel" android:background="@color/editor_bg" android:layout_width="match_parent" android:layout_height="190.0dp">
-        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@color/panel_header" android:layout_width="match_parent" android:layout_height="28.0dp" android:paddingStart="10.0dp" android:paddingEnd="10.0dp">
+    <LinearLayout android:orientation="vertical" android:id="@+id/outputPanel" android:background="@color/editor_bg" android:layout_width="match_parent" android:layout_height="240.0dp">
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@color/panel_header" android:layout_width="match_parent" android:layout_height="30.0dp" android:paddingStart="10.0dp" android:paddingEnd="6.0dp">
             <TextView android:textSize="11.0sp" android:gravity="center" android:id="@+id/panelTabOutput" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="OUTPUT" android:paddingStart="6.0dp" android:paddingEnd="6.0dp" android:letterSpacing="0.08" />
             <TextView android:textSize="11.0sp" android:gravity="center" android:id="@+id/panelTabLog" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="SETUP LOG" android:paddingStart="6.0dp" android:paddingEnd="6.0dp" android:layout_marginStart="16.0dp" android:letterSpacing="0.08" />
             <View android:layout_width="0.0dp" android:layout_height="1.0dp" android:layout_weight="1.0" />
-            <TextView android:textSize="11.0sp" android:textColor="@color/text_muted" android:gravity="center" android:id="@+id/panelToggle" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="▼" android:paddingStart="10.0dp" android:paddingEnd="10.0dp" />
+            <TextView android:textSize="11.0sp" android:textColor="@color/error_red" android:gravity="center" android:id="@+id/btnStop" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="■ Stop" android:paddingStart="8.0dp" android:paddingEnd="8.0dp" />
+            <TextView android:textSize="11.0sp" android:textColor="@color/text_white" android:gravity="center" android:id="@+id/btnOutputFull" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="⛶ Full" android:paddingStart="8.0dp" android:paddingEnd="8.0dp" />
+            <TextView android:textSize="11.0sp" android:textColor="@color/text_muted" android:gravity="center" android:id="@+id/panelToggle" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="▼" android:paddingStart="8.0dp" android:paddingEnd="8.0dp" />
         </LinearLayout>
         <ScrollView android:id="@+id/outputScroll" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0">
             <TextView android:textSize="12.0sp" android:textColor="@color/text_primary" android:id="@+id/output" android:padding="10.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textIsSelectable="true" android:fontFamily="monospace" />
@@ -53,6 +65,10 @@
         <ScrollView android:id="@+id/logScroll" android:visibility="gone" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0">
             <TextView android:textSize="11.0sp" android:textColor="@color/text_muted" android:id="@+id/setupLogView" android:padding="10.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" />
         </ScrollView>
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@+id/inputBar" android:background="@color/panel_header" android:padding="6.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <EditText android:textSize="12.0sp" android:textColor="@color/text_white" android:id="@+id/terminalInput" android:background="@drawable/bg_input" android:paddingStart="8.0dp" android:paddingEnd="8.0dp" android:singleLine="true" android:layout_width="0.0dp" android:layout_height="36.0dp" android:layout_weight="1.0" android:hint="Type input for the program…" android:textColorHint="@color/text_muted" android:inputType="text" android:imeOptions="actionSend" android:fontFamily="monospace" />
+            <TextView android:textSize="12.0sp" android:textColor="@color/text_white" android:gravity="center" android:id="@+id/btnSendInput" android:background="@drawable/bg_button" android:layout_width="wrap_content" android:layout_height="36.0dp" android:layout_marginStart="6.0dp" android:text="Send" android:paddingStart="14.0dp" android:paddingEnd="14.0dp" />
+        </LinearLayout>
     </LinearLayout>
     <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@+id/statusBar" android:background="@color/statusbar" android:layout_width="match_parent" android:layout_height="24.0dp" android:paddingStart="10.0dp" android:paddingEnd="10.0dp">
         <TextView android:textSize="11.0sp" android:textColor="@color/text_white" android:ellipsize="start" android:id="@+id/status" android:layout_width="0.0dp" android:layout_height="wrap_content" android:singleLine="true" android:layout_weight="1.0" />

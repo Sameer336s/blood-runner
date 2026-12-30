@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -59,6 +60,51 @@ public class Toolchain {
         public final int code;
         public final String out;
         Run(int code, String out) { this.code = code; this.out = out; }
+    }
+
+    public interface RunListener {
+        void onOutput(String text);
+        void onExit(int code, String message);
+    }
+
+    /** A running interactive Blood program (streaming output + stdin). */
+    public static final class Session {
+        private final Process process;
+        private final OutputStream stdin;
+        private volatile boolean stopped = false;
+
+        Session(Process process) {
+            this.process = process;
+            this.stdin = process.getOutputStream();
+        }
+
+        public boolean isRunning() { return process.isAlive() && !stopped; }
+
+        public void send(String data) {
+            if (stopped) return;
+            try {
+                synchronized (this) {
+                    stdin.write(data.getBytes(StandardCharsets.UTF_8));
+                    stdin.flush();
+                }
+            } catch (IOException ignored) {
+            }
+        }
+
+        public void stop() {
+            if (stopped) return;
+            stopped = true;
+            try { synchronized (this) { stdin.close(); } } catch (IOException ignored) {}
+            process.destroy();
+            new Thread(() -> {
+                try {
+                    if (!process.waitFor(1500, TimeUnit.MILLISECONDS)) process.destroyForcibly();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    process.destroyForcibly();
+                }
+            }).start();
+        }
     }
 
     public Toolchain(Context context) {
@@ -337,6 +383,38 @@ public class Toolchain {
         return proot("/root/.blood/bin/blood run /root/run/runner.blood", RUN_TIMEOUT_SEC);
     }
 
+    /** Start a program with live streaming output and an open stdin pipe. */
+    public Session startProgram(String source, RunListener listener) throws IOException {
+        runDir.mkdirs();
+        File f = new File(runDir, "runner.blood");
+        writeText(f, source);
+        Process p = buildProcess(prootCommand("/root/.blood/bin/blood run /root/run/runner.blood")).start();
+        final Session session = new Session(p);
+        Thread reader = new Thread(() -> {
+            String error = null;
+            try (InputStreamReader in = new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8)) {
+                char[] buf = new char[2048];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    listener.onOutput(new String(buf, 0, n));
+                }
+            } catch (IOException e) {
+                if (p.isAlive()) error = e.getMessage() != null ? e.getMessage() : e.toString();
+            }
+            int code;
+            try {
+                code = p.waitFor();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                code = -1;
+            }
+            listener.onExit(code, error);
+        }, "blood-program");
+        reader.setDaemon(true);
+        reader.start();
+        return session;
+    }
+
     public String version() {
         if (!isReady()) return null;
         try {
@@ -401,7 +479,7 @@ public class Toolchain {
         return new String[]{"/system/bin/tar", "-xzf", file.getAbsolutePath(), "-C", rootfs.getAbsolutePath()};
     }
 
-    private Run runProcess(String[] cmd, long timeoutSec) throws IOException {
+    private ProcessBuilder buildProcess(String[] cmd) {
         ProcessBuilder pb = new ProcessBuilder(cmd);
         // IMPORTANT: do NOT set PROOT_NO_SECCOMP=1. On modern Android kernels that
         // makes proot/ptrace return ENOSYS for several syscalls (execve, mkdir,
@@ -410,7 +488,11 @@ public class Toolchain {
         pb.environment().put("PROOT_TMP_DIR", tmp.getAbsolutePath());
         pb.environment().put("PROOT_LOADER", new File(dir, "loader").getAbsolutePath());
         pb.redirectErrorStream(true);
-        Process p = pb.start();
+        return pb;
+    }
+
+    private Run runProcess(String[] cmd, long timeoutSec) throws IOException {
+        Process p = buildProcess(cmd).start();
 
         StringBuilder out = new StringBuilder();
         BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8));

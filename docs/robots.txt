@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sameer336s.github.io/blood-runner/sitemap.xml

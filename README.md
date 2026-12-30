@@ -2,7 +2,7 @@
 
 An Android app that edits and runs [Blood](https://github.com/anomalyco/blood) `.blood` programs on the phone. It keeps a proot'd Ubuntu 24.04 rootfs, Clang 18 and the Blood 0.0.27 compiler inside the app's private storage.
 
-Current release: **v4.9** (versionCode 14)
+Current release: **v4.9** (versionCode 14) · Website: **https://sameer336s.github.io/blood-runner/**
 
 <p align="center">
   <a href="https://github.com/Sameer336s/blood-runner/releases/download/v4.9/blood-runner-v4.9.apk">

@@ -1,0 +1,48 @@
+namespace bloodapp
+
+/// A bill split between people.
+@derive(Copy)
+pub struct Split {
+    each: u64
+    extra: u64
+}
+
+/// The split cannot be made (no people).
+@derive(Copy)
+pub struct BadInput {
+    people: u64
+}
+
+/// Split `total` between `people`: `each` rupees per person, `extra` left over.
+pub fn split(total: u64, people: u64) -> Split fails { BadInput } {
+    if people == 0 { fail BadInput { people } }
+    Split { each: total / people, extra: total % people }
+}
+
+/// The report the app prints.
+pub fn report(total: u64, people: u64) -> str fails { BadInput } {
+    let s = split(total, people)?
+    "Bill split\n  total:  $total\n  people: $people\n  each:   ${s.each}\n  extra:  ${s.extra}\n"
+}
+
+test "1200 between 3 splits evenly" {
+    let s = split(1200, 3)?
+    assert s.each == 400
+    assert s.extra == 0
+}
+
+test "100 between 3 leaves 1 over" {
+    let s = split(100, 3)?
+    assert s.each == 33
+    assert s.extra == 1
+}
+
+test "zero people is refused" {
+    let r = try split(100, 0)
+    assert r is .Err(_)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let text = report(1200, 3) ?? "bad input\n"
+    std.sys.Stdio.write_out(text)?
+}

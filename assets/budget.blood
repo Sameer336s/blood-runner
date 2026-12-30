@@ -1,0 +1,133 @@
+namespace bloodapp
+
+/// Where an expense belongs.
+@derive(Copy, Eq)
+pub enum Category {
+    Food,
+    Transport,
+    Bills,
+    Fun,
+}
+
+pub fn category_name(c: Category) -> str {
+    match c {
+        .Food => "Food",
+        .Transport => "Transport",
+        .Bills => "Bills",
+        .Fun => "Fun",
+    }
+}
+
+/// One expense line, in whole rupees.
+pub struct Expense {
+    note: str,
+    category: Category,
+    amount: u64,
+}
+
+/// Spending went over the limit.
+pub struct BudgetExceeded {
+    spent: u64,
+    budget: u64,
+}
+
+/// Money left after spending, or a failure when the budget is passed.
+pub fn remaining(spent: u64, budget: u64) -> u64 fails { BudgetExceeded } {
+    if spent > budget { fail BudgetExceeded { spent, budget } }
+    budget - spent
+}
+
+pub fn total(xs: Vec<Expense>) -> u64 {
+    let sum = 0
+    for e in xs { sum += e.amount }
+    sum
+}
+
+pub fn total_in(xs: Vec<Expense>, wanted: Category) -> u64 {
+    let sum = 0
+    for e in xs {
+        if e.category == wanted { sum += e.amount }
+    }
+    sum
+}
+
+/// Build the full text report the app prints.
+pub fn report(xs: Vec<Expense>, budget: u64) -> str {
+    let spent = total(xs)
+    let out = "Expense report\n"
+    out.push("──────────────────────────────\n")
+    for e in xs {
+        out.push("  ${e.note}: Rs ${e.amount} (${category_name(e.category)})\n")
+    }
+    out.push("──────────────────────────────\n")
+    for c in [Category.Food, Category.Transport, Category.Bills, Category.Fun] {
+        out.push("  ${category_name(c)}: Rs ${total_in(xs, c)}\n")
+    }
+    out.push("──────────────────────────────\n")
+    out.push("  Spent:      Rs $spent\n")
+    out.push("  Budget:     Rs $budget\n")
+    let left = remaining(spent, budget) catch {
+        BudgetExceeded { .. } => 0
+    }
+    if spent <= budget {
+        out.push("  Left:       Rs $left\n")
+        out.push("  Status:     under budget\n")
+    } else {
+        let over = spent - budget
+        out.push("  Over:       Rs $over\n")
+        out.push("  Status:     OVER BUDGET\n")
+    }
+    out
+}
+
+test "totals add up" {
+    let xs: Vec<Expense> = [
+        Expense { note: "Lunch", category: .Food, amount: 250 },
+        Expense { note: "Bus", category: .Transport, amount: 40 },
+        Expense { note: "Electricity", category: .Bills, amount: 900 },
+    ]
+    assert total(xs) == 1190
+    assert total_in(xs, .Food) == 250
+    assert total_in(xs, .Fun) == 0
+}
+
+test "remaining succeeds under budget" {
+    assert remaining(900, 1500)? == 600
+}
+
+test "remaining fails over budget" {
+    let failed = (remaining(2000, 1500) catch { BudgetExceeded { .. } => 1 })
+    assert failed == 1
+    let ok = remaining(2000, 1500) ?? 0
+    assert ok == 0
+}
+
+test "report mentions totals and status" {
+    let xs: Vec<Expense> = [
+        Expense { note: "Chai", category: .Food, amount: 30 },
+        Expense { note: "Metro", category: .Transport, amount: 60 },
+    ]
+    let text = report(xs, 1000)
+    assert text.contains("Spent:      Rs 90")
+    assert text.contains("under budget")
+    assert text.contains("Food: Rs 30")
+}
+
+test "report flags an over-budget month" {
+    let xs: Vec<Expense> = [
+        Expense { note: "Rent", category: .Bills, amount: 12000 },
+    ]
+    let text = report(xs, 10000)
+    assert text.contains("OVER BUDGET")
+    assert text.contains("Over:       Rs 2000")
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let xs: Vec<Expense> = [
+        Expense { note: "Lunch", category: .Food, amount: 250 },
+        Expense { note: "Bus pass", category: .Transport, amount: 600 },
+        Expense { note: "Electricity", category: .Bills, amount: 900 },
+        Expense { note: "Movie", category: .Fun, amount: 350 },
+    ]
+    std.sys.Stdio.write_out(report(xs, 2500))?
+}

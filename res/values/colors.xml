@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- VS Code Dark+ palette -->
+    <color name="editor_bg">#1E1E1E</color>
+    <color name="editor_fg">#D4D4D4</color>
+    <color name="sidebar_bg">#252526</color>
+    <color name="titlebar_bg">#3C3C3C</color>
+    <color name="activitybar_bg">#333333</color>
+    <color name="tab_inactive">#2D2D2D</color>
+    <color name="panel_header">#2D2D2D</color>
+    <color name="statusbar">#007ACC</color>
+    <color name="accent">#0E639C</color>
+    <color name="accent_pressed">#1177BB</color>
+    <color name="text_primary">#CCCCCC</color>
+    <color name="text_muted">#858585</color>
+    <color name="text_white">#FFFFFF</color>
+    <color name="error_red">#F14C4C</color>
+    <color name="ok_green">#89D185</color>
+    <color name="warn_yellow">#CCA700</color>
+    <color name="border">#454545</color>
+</resources>

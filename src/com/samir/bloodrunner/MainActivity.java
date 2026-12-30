@@ -683,6 +683,7 @@ public class MainActivity extends Activity implements Toolchain.Listener {
         busy = true;
         running = true;
         stopRequested = false;
+        session = null;
         lastRunLabel = name;
         runOutput.setLength(0);
         terminalMouseMode = false;
@@ -707,8 +708,14 @@ public class MainActivity extends Activity implements Toolchain.Listener {
                         runOnUiThread(() -> finishRun(code, error));
                     }
                 });
-                session = s;
-                if (stopRequested) s.stop();
+                runOnUiThread(() -> {
+                    if (!running) {
+                        s.stop();
+                        return;
+                    }
+                    session = s;
+                    if (stopRequested) s.stop();
+                });
             } catch (final Exception e) {
                 final String msg = e.getMessage() != null ? e.getMessage() : e.toString();
                 runOnUiThread(() -> {

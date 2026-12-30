@@ -2,11 +2,7 @@
 
 An Android app that edits and runs [Blood](https://github.com/anomalyco/blood) `.blood` programs on the phone. It keeps a proot'd Ubuntu 24.04 rootfs, Clang 18 and the Blood 0.0.27 compiler inside the app's private storage.
 
-Current release: **v4.7** (versionCode 12)
-
-## [⬇️ Download app (APK)](https://github.com/Sameer336s/blood-runner/raw/main/blood-runner-v4.7.apk)
-
-Android 8.0+, arm64.
+Current release: **v4.8** (versionCode 13)
 
 ## Features
 
@@ -40,10 +36,11 @@ blood test            # inside a package with package.blood
 - **v4.5** — Setup could finish successfully, then report “not set up” and reinstall Blood on every run. Cause: Android's Java `File.exists()` cannot resolve guest-absolute symlinks (`/root/.blood/default -> /root/...`). Readiness now checks the real binary under `root/.blood/toolchains/v0.0.27/blood`, and new installs create relative symlinks.
 - **v4.6** — The 147 MB Blood download aborted with `curl: (56) Recv failure`. It now retries up to 10 times, resumes partial files with `-C -`, uses `--retry-all-errors`, and starts with a clean temp directory.
 - **v4.7** — Added full-screen/big output, rotation support, interactive keyboard/mouse output, camera permission request, code history with restore, Undo/Redo, Save/Save as/Rename/Share, and streamed program output with a Stop button.
+- **v4.8** — Hardened startup: safe manifest orientation/config changes and a startup error screen that reports the stack trace if initialization fails.
 
 ## Setup / usage
 
-1. Install `blood-runner-v4.7.apk` (Android 8.0+, arm64).
+1. Install `blood-runner-v4.8.apk` (Android 8.0+, arm64).
 2. Open **SETUP** and tap **Download and set up**. Needs Wi-Fi; about 500 MB is downloaded into the app's private storage.
 3. Open a `.blood` file or pick **Load sample** / **Load budget app** from Explorer.
 4. Tap **▶ Run**. Use **⛶ Full** on the output header to make output fill the screen. Type in the input bar below the output to send a line to the running program; tap the output to focus the keyboard. Programs that enable terminal mouse reporting receive taps as mouse clicks.
@@ -76,7 +73,7 @@ The APK is signed with a private release key that is not included in this reposi
 - `assets/proot`, `assets/loader`, `assets/fips` — bundled proot runtime
 - `assets/sample.blood`, `assets/budget.blood` — example Blood programs
 - `res/` — layout, drawables, colors, styles
-- `blood-runner-v4.7.apk` — built release APK
+- `blood-runner-v4.8.apk` — built release APK
 
 ## Credits
 

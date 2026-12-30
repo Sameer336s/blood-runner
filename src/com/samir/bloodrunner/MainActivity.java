@@ -41,6 +41,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -116,6 +118,14 @@ public class MainActivity extends Activity implements Toolchain.Listener {
     @Override
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        try {
+            initUi(bundle);
+        } catch (Throwable t) {
+            showStartupError(t);
+        }
+    }
+
+    private void initUi(Bundle bundle) {
         setContentView(R.layout.activity_main);
 
         titleBar = findViewById(R.id.titleBar);
@@ -236,8 +246,35 @@ public class MainActivity extends Activity implements Toolchain.Listener {
     @Override
     protected void onResume() {
         super.onResume();
-        refreshState();
-        updateCameraUi();
+        try {
+            refreshState();
+            updateCameraUi();
+        } catch (Throwable t) {
+            showStartupError(t);
+        }
+    }
+
+    private void showStartupError(Throwable t) {
+        try {
+            StringWriter sw = new StringWriter();
+            t.printStackTrace(new PrintWriter(sw));
+            String msg = "Blood Runner startup error\n\n" + sw;
+            ScrollView sv = new ScrollView(this);
+            sv.setBackgroundColor(0xFF1E1E1E);
+            TextView tv = new TextView(this);
+            tv.setText(msg);
+            tv.setTextColor(0xFFFF8080);
+            tv.setTextSize(12f);
+            tv.setTypeface(Typeface.MONOSPACE);
+            tv.setPadding(dp(16), dp(24), dp(16), dp(24));
+            tv.setTextIsSelectable(true);
+            sv.addView(tv, new ScrollView.LayoutParams(
+                    ScrollView.LayoutParams.MATCH_PARENT,
+                    ScrollView.LayoutParams.WRAP_CONTENT));
+            setContentView(sv);
+            toast("Startup error — screenshot this screen and send it");
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override

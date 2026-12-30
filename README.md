@@ -2,15 +2,15 @@
 
 An Android app that edits and runs [Blood](https://github.com/anomalyco/blood) `.blood` programs on the phone. It keeps a proot'd Ubuntu 24.04 rootfs, Clang 18 and the Blood 0.0.27 compiler inside the app's private storage.
 
-Current release: **v4.8** (versionCode 13)
+Current release: **v4.9** (versionCode 14)
 
 <p align="center">
-  <a href="https://github.com/Sameer336s/blood-runner/releases/download/v4.8/blood-runner-v4.8.apk">
-    <img alt="Download Blood Runner APK v4.8" src="https://img.shields.io/badge/Download%20APK-v4.8%20%C2%B7%20Android%208%2B%20arm64-2ea44f?style=for-the-badge&logo=android&logoColor=white">
+  <a href="https://github.com/Sameer336s/blood-runner/releases/download/v4.9/blood-runner-v4.9.apk">
+    <img alt="Download Blood Runner APK v4.9" src="https://img.shields.io/badge/Download%20APK-v4.9%20%C2%B7%20Android%208%2B%20arm64-2ea44f?style=for-the-badge&logo=android&logoColor=white">
   </a>
 </p>
 
-Also on the [Releases page](https://github.com/Sameer336s/blood-runner/releases/tag/v4.8).
+Also on the [Releases page](https://github.com/Sameer336s/blood-runner/releases/tag/v4.9).
 
 ## Features
 
@@ -45,10 +45,11 @@ blood test            # inside a package with package.blood
 - **v4.6** — The 147 MB Blood download aborted with `curl: (56) Recv failure`. It now retries up to 10 times, resumes partial files with `-C -`, uses `--retry-all-errors`, and starts with a clean temp directory.
 - **v4.7** — Added full-screen/big output, rotation support, interactive keyboard/mouse output, camera permission request, code history with restore, Undo/Redo, Save/Save as/Rename/Share, and streamed program output with a Stop button.
 - **v4.8** — Hardened startup: safe manifest orientation/config changes and a startup error screen that reports the stack trace if initialization fails.
+- **v4.9** — Fixed the startup crash on launch (toolbar view type mismatch) and improved the startup crash screen.
 
 ## Setup / usage
 
-1. Install `blood-runner-v4.8.apk` (Android 8.0+, arm64).
+1. Install `blood-runner-v4.9.apk` (Android 8.0+, arm64).
 2. Open **SETUP** and tap **Download and set up**. Needs Wi-Fi; about 500 MB is downloaded into the app's private storage.
 3. Open a `.blood` file or pick **Load sample** / **Load budget app** from Explorer.
 4. Tap **▶ Run**. Use **⛶ Full** on the output header to make output fill the screen. Type in the input bar below the output to send a line to the running program; tap the output to focus the keyboard. Programs that enable terminal mouse reporting receive taps as mouse clicks.
@@ -81,7 +82,7 @@ The APK is signed with a private release key that is not included in this reposi
 - `assets/proot`, `assets/loader`, `assets/fips` — bundled proot runtime
 - `assets/sample.blood`, `assets/budget.blood` — example Blood programs
 - `res/` — layout, drawables, colors, styles
-- `blood-runner-v4.8.apk` — built release APK
+- `blood-runner-v4.9.apk` — built release APK
 
 ## Credits
 

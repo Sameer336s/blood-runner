@@ -79,7 +79,8 @@ public class MainActivity extends Activity implements Toolchain.Listener {
 
     private Toolchain toolchain;
     private CodeEditor editor;
-    private LinearLayout titleBar, toolbarBar, contentArea, editorToolbar, outputPanel;
+    private View toolbarBar;
+    private LinearLayout titleBar, contentArea, editorToolbar, outputPanel;
     private LinearLayout tabStrip, fileList, sidebar, panelExplorer, panelRun, panelSetup, inputBar;
     private TextView sidebarTitle, status, statusPos, statusFile;
     private TextView output, setupLogView, setupStage;
@@ -114,6 +115,7 @@ public class MainActivity extends Activity implements Toolchain.Listener {
     private String mouseScanTail = "";
     private boolean pendingRunAfterCamera = false;
     private boolean cameraPromptedForRun = false;
+    private boolean startupFailed = false;
 
     @Override
     protected void onCreate(Bundle bundle) {
@@ -246,6 +248,7 @@ public class MainActivity extends Activity implements Toolchain.Listener {
     @Override
     protected void onResume() {
         super.onResume();
+        if (startupFailed) return;
         try {
             refreshState();
             updateCameraUi();
@@ -255,6 +258,8 @@ public class MainActivity extends Activity implements Toolchain.Listener {
     }
 
     private void showStartupError(Throwable t) {
+        if (startupFailed) return;
+        startupFailed = true;
         try {
             StringWriter sw = new StringWriter();
             t.printStackTrace(new PrintWriter(sw));

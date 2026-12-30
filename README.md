@@ -4,6 +4,10 @@ An Android app that edits and runs [Blood](https://github.com/anomalyco/blood) `
 
 Current release: **v4.7** (versionCode 12)
 
+## [⬇️ Download app (APK)](https://github.com/Sameer336s/blood-runner/raw/main/blood-runner-v4.7.apk)
+
+Android 8.0+, arm64.
+
 ## Features
 
 - VS Code-style dark UI: title bar, activity bar (Explorer / Run / Setup), collapsible sidebar

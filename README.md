@@ -12,6 +12,35 @@ Current release: **v8.0** (versionCode 23) · Website: **https://sameer336s.gith
 
 Also on the [Releases page](https://github.com/Sameer336s/blood-runner/releases/tag/v8.0).
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/welcome.jpg" width="150" alt="Welcome tab"><br>Welcome</td>
+    <td align="center"><img src="docs/screenshots/editor.jpg" width="150" alt="Editor with syntax highlighting"><br>Editor</td>
+    <td align="center"><img src="docs/screenshots/menu.jpg" width="150" alt="Overflow menu"><br>Menu</td>
+    <td align="center"><img src="docs/screenshots/command-palette.jpg" width="150" alt="Command palette"><br>Command palette</td>
+    <td align="center"><img src="docs/screenshots/files.jpg" width="150" alt="Files drawer"><br>Files</td>
+    <td align="center"><img src="docs/screenshots/search-in-files.jpg" width="150" alt="Search in files"><br>Search in files</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/terminal-output.jpg" width="150" alt="Program output in the terminal"><br>Run output</td>
+    <td align="center"><img src="docs/screenshots/terminal-sessions.jpg" width="150" alt="Terminal sessions"><br>Terminal sessions</td>
+    <td align="center"><img src="docs/screenshots/terminal-shell.jpg" width="150" alt="Shell commands in the terminal"><br>Shell command</td>
+    <td align="center"><img src="docs/screenshots/recent-files.jpg" width="150" alt="Recent files"><br>Recent files</td>
+    <td align="center"><img src="docs/screenshots/file-properties.jpg" width="150" alt="File properties"><br>File properties</td>
+    <td align="center"><img src="docs/screenshots/command-palette-file.jpg" width="150" alt="File actions"><br>File actions</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/ask-ai.jpg" width="150" alt="Ask AI"><br>Ask AI</td>
+    <td align="center"><img src="docs/screenshots/settings.jpg" width="150" alt="Settings"><br>Settings</td>
+    <td align="center"><img src="docs/screenshots/help.jpg" width="150" alt="Help"><br>Help</td>
+    <td align="center"><img src="docs/screenshots/new-file.jpg" width="150" alt="New file"><br>New file</td>
+    <td align="center"><img src="docs/screenshots/welcome-light.jpg" width="150" alt="Blood Light theme"><br>Blood Light theme</td>
+    <td align="center"><img src="docs/screenshots/new-editor.jpg" width="150" alt="Blank editor"><br>New editor</td>
+  </tr>
+</table>
+
 ## v8.0 — Acode-style blood red UI
 
 - Header + tabs + quick tools layout, side drawer (Files / Search / Terminal / Settings), Welcome tab, overflow menu and command palette

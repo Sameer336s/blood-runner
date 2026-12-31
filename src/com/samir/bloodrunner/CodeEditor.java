@@ -30,17 +30,17 @@ public class CodeEditor extends android.widget.EditText {
 
     public interface SelectionListener { void onSelection(int line, int col); }
 
-    private static final int GUTTER_FG      = 0xFF858585;
-    private static final int GUTTER_FG_CUR  = 0xFFC6C6C6;
-    private static final int GUTTER_BG      = 0xFF1E1E1E;
-    private static final int CUR_LINE_BG    = 0x14FFFFFF;
+    private int GUTTER_FG      = 0xFF9C8F94;
+    private int GUTTER_FG_CUR  = 0xFFF5F1F2;
+    private int GUTTER_BG      = 0xFF101014;
+    private int CUR_LINE_BG    = 0x1AB51226;
 
-    private static final int C_KEYWORD = 0xFFC586C0;
-    private static final int C_TYPE    = 0xFF4EC9B0;
-    private static final int C_STRING  = 0xFFCE9178;
-    private static final int C_NUMBER  = 0xFFB5CEA8;
-    private static final int C_COMMENT = 0xFF6A9955;
-    private static final int C_ANNOT   = 0xFFDCDCAA;
+    private int C_KEYWORD = 0xFFE31B3D;
+    private int C_TYPE    = 0xFFFF9AA8;
+    private int C_STRING  = 0xFFF2A65A;
+    private int C_NUMBER  = 0xFFFFC857;
+    private int C_COMMENT = 0xFF6E5A63;
+    private int C_ANNOT   = 0xFFC792EA;
 
     private static final Pattern P_COMMENT = Pattern.compile("//[^\\n]*");
     private static final Pattern P_STRING  = Pattern.compile("\"([^\"\\\\\\n]|\\\\.)*\"?");
@@ -53,6 +53,7 @@ public class CodeEditor extends android.widget.EditText {
 
     private final Paint gutterBg = new Paint();
     private final Paint curLineBg = new Paint();
+    private final Paint matchPaint = new Paint();
     private final Paint gutterText = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float gutterWidth;
     private int curLine = 0;
@@ -73,6 +74,10 @@ public class CodeEditor extends android.widget.EditText {
             this.end = end;
         }
     }
+    private int bgColor = 0xFF101014;
+    private int fgColor = 0xFFF5F1F2;
+    private int matchPos = -1;
+    private boolean wordWrap = false;
     private final List<Snap> undoStack = new ArrayList<>();
     private final List<Snap> redoStack = new ArrayList<>();
     private String lastText = "";
@@ -144,6 +149,25 @@ public class CodeEditor extends android.widget.EditText {
         highlightNow();
     }
 
+    /** Undo/redo history of one document, so it survives tab switches. */
+    public static final class History {
+        private final List<Snap> undo = new ArrayList<>();
+        private final List<Snap> redo = new ArrayList<>();
+    }
+
+    public History exportHistory() {
+        History h = new History();
+        h.undo.addAll(undoStack);
+        h.redo.addAll(redoStack);
+        return h;
+    }
+
+    public void restoreHistory(History h) {
+        if (h == null) return;
+        undoStack.addAll(h.undo);
+        redoStack.addAll(h.redo);
+    }
+
     public boolean canUndo() { return !undoStack.isEmpty(); }
     public boolean canRedo() { return !redoStack.isEmpty(); }
 
@@ -202,27 +226,34 @@ public class CodeEditor extends android.widget.EditText {
             int scrollX = getScrollX();
             int scrollY = getScrollY();
 
+            int pad = getTotalPaddingTop();
+
             // current line highlight
             if (curLine < l.getLineCount()) {
-                float top = l.getLineTop(curLine) - scrollY;
-                float bottom = l.getLineBottom(curLine) - scrollY;
-                canvas.drawRect(scrollX + gutterWidth, top,
-                        scrollX + getWidth(), bottom, curLineBg);
+                canvas.drawRect(scrollX + gutterWidth, l.getLineTop(curLine) + pad,
+                        scrollX + getWidth(), l.getLineBottom(curLine) + pad, curLineBg);
+            }
+
+            // bracket match highlight
+            if (matchPos >= 0 && matchPos < l.getText().length()) {
+                int line = l.getLineForOffset(matchPos);
+                float left = l.getPrimaryHorizontal(matchPos) + getCompoundPaddingLeft();
+                float right = left + Math.max(dp(6), getTextSize() * 0.6f);
+                matchPaint.setColor(0x55E31B3D);
+                canvas.drawRect(left, l.getLineTop(line) + pad, right, l.getLineBottom(line) + pad, matchPaint);
             }
 
             // gutter background
-            canvas.drawRect(scrollX, 0, scrollX + gutterWidth, getHeight(), gutterBg);
+            canvas.drawRect(scrollX, scrollY, scrollX + gutterWidth, scrollY + getHeight(), gutterBg);
 
             // visible line numbers
-            int first = l.getLineForVertical(scrollY);
-            int last = l.getLineForVertical(scrollY + getHeight() - 1);
-            if (last >= l.getLineCount()) last = l.getLineCount() - 1;
+            int first = l.getLineForVertical(Math.max(0, scrollY - pad));
+            int last = l.getLineForVertical(scrollY + getHeight());
             for (int i = first; i <= last; i++) {
                 String num = String.valueOf(i + 1);
                 gutterText.setColor(i == curLine ? GUTTER_FG_CUR : GUTTER_FG);
                 float x = scrollX + gutterWidth - dp(10) - gutterText.measureText(num);
-                float y = l.getLineBaseline(i);
-                canvas.drawText(num, x, y, gutterText);
+                canvas.drawText(num, x, l.getLineBaseline(i) + pad, gutterText);
             }
         }
         super.onDraw(canvas);
@@ -242,6 +273,43 @@ public class CodeEditor extends android.widget.EditText {
                 int col = selStart - l.getLineStart(line);
                 selectionListener.onSelection(line + 1, col + 1);
             }
+            updateBracketMatch(selStart);
+        }
+    }
+
+    private static final String OPEN_BRACKETS = "([{";
+    private static final String CLOSE_BRACKETS = ")]}";
+
+    private void updateBracketMatch(int pos) {
+        int found = -1;
+        String t = getText().toString();
+        int at = -1;
+        if (pos < t.length() && (OPEN_BRACKETS.indexOf(t.charAt(pos)) >= 0 || CLOSE_BRACKETS.indexOf(t.charAt(pos)) >= 0)) at = pos;
+        else if (pos > 0 && (OPEN_BRACKETS.indexOf(t.charAt(pos - 1)) >= 0 || CLOSE_BRACKETS.indexOf(t.charAt(pos - 1)) >= 0)) at = pos - 1;
+        if (at >= 0) {
+            char c = t.charAt(at);
+            int depth = 0;
+            int oi = OPEN_BRACKETS.indexOf(c);
+            int ci = CLOSE_BRACKETS.indexOf(c);
+            if (oi >= 0) {
+                char close = CLOSE_BRACKETS.charAt(oi);
+                for (int i = at; i < t.length(); i++) {
+                    char x = t.charAt(i);
+                    if (x == c) depth++;
+                    else if (x == close) { depth--; if (depth == 0) { found = i; break; } }
+                }
+            } else if (ci >= 0) {
+                char open = OPEN_BRACKETS.charAt(ci);
+                for (int i = at; i >= 0; i--) {
+                    char x = t.charAt(i);
+                    if (x == c) depth++;
+                    else if (x == open) { depth--; if (depth == 0) { found = i; break; } }
+                }
+            }
+        }
+        if (found != matchPos) {
+            matchPos = found;
+            invalidate();
         }
     }
 
@@ -288,6 +356,114 @@ public class CodeEditor extends android.widget.EditText {
             if (start < r[1] && end > r[0]) return true;
         }
         return false;
+    }
+
+    /** Recolour the editor for the current theme. */
+    public void setPalette(int bg, int fg, int gutterBgColor, int gutterFg, int gutterFgCur,
+                           int curLineColor, int keyword, int type, int string, int number, int comment, int annot) {
+        this.bgColor = bg;
+        this.fgColor = fg;
+        this.GUTTER_BG = gutterBgColor;
+        this.GUTTER_FG = gutterFg;
+        this.GUTTER_FG_CUR = gutterFgCur;
+        this.CUR_LINE_BG = curLineColor;
+        this.C_KEYWORD = keyword;
+        this.C_TYPE = type;
+        this.C_STRING = string;
+        this.C_NUMBER = number;
+        this.C_COMMENT = comment;
+        this.C_ANNOT = annot;
+        gutterBg.setColor(GUTTER_BG);
+        curLineBg.setColor(CUR_LINE_BG);
+        setBackgroundColor(bgColor);
+        setTextColor(fgColor);
+        highlightNow();
+        invalidate();
+    }
+
+    /** Toggle soft word wrap. */
+    public void setWordWrap(boolean wrap) {
+        wordWrap = wrap;
+        setHorizontallyScrolling(!wrap);
+        invalidate();
+    }
+
+    public boolean isWordWrap() { return wordWrap; }
+
+    // ───────────────────── editor actions ─────────────────────
+
+    /** Change the code font size (sp) and widen the gutter to match. */
+    public void setEditorTextSize(float sp) {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        gutterText.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Math.max(8f, sp - 2f), getResources().getDisplayMetrics()));
+        updateGutterWidth();
+    }
+
+    /** Insert text at the cursor, replacing any selection. */
+    public void insertAtCursor(String text) {
+        int a = Math.max(0, getSelectionStart());
+        int b = Math.max(0, getSelectionEnd());
+        if (a > b) { int t = a; a = b; b = t; }
+        getText().replace(a, b, text);
+    }
+
+    /** Move the cursor left or right by n characters (extra keyboard arrows). */
+    public void moveCursor(int delta) {
+        int pos = Math.max(0, getSelectionStart()) + delta;
+        int len = getText().length();
+        if (pos < 0) pos = 0;
+        if (pos > len) pos = len;
+        setSelection(pos);
+    }
+
+    /** Find the next occurrence of q from the cursor, wrapping around. Returns false if not found. */
+    public boolean findNext(String q) {
+        if (q == null || q.isEmpty()) return false;
+        String t = getText().toString();
+        int from = Math.max(0, getSelectionEnd());
+        int i = t.indexOf(q, from);
+        if (i < 0) i = t.indexOf(q);
+        if (i < 0) return false;
+        setSelection(i, i + q.length());
+        return true;
+    }
+
+    /** Replace every occurrence of q with r. Returns how many were replaced. */
+    public int replaceAll(String q, String r) {
+        if (q == null || q.isEmpty()) return 0;
+        String t = getText().toString();
+        if (!t.contains(q)) return 0;
+        int n = 0, from = 0;
+        while (true) {
+            int i = t.indexOf(q, from);
+            if (i < 0) break;
+            n++;
+            from = i + q.length();
+        }
+        setText(t.replace(q, r == null ? "" : r));
+        return n;
+    }
+
+    /** The word being typed just before the cursor (letters, digits, _). */
+    public String wordBeforeCursor() {
+        String t = getText().toString();
+        int end = Math.max(0, Math.min(getSelectionStart(), t.length()));
+        int start = end;
+        while (start > 0) {
+            char c = t.charAt(start - 1);
+            if (Character.isLetterOrDigit(c) || c == '_') start--;
+            else break;
+        }
+        return t.substring(start, end);
+    }
+
+    /** Replace the word being typed with the completed word. */
+    public void completeWord(String prefix, String word) {
+        int end = Math.max(0, getSelectionStart());
+        int start = end - prefix.length();
+        if (start < 0) return;
+        getText().replace(start, end, word);
+        setSelection(start + word.length());
     }
 
     // ───────────────────── helpers ─────────────────────

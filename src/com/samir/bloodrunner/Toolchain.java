@@ -39,7 +39,6 @@ public class Toolchain {
             "ubuntu-base-24.04.3-base-arm64.tar.gz"
     };
     private static final String ROOTFS_INDEX = "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/";
-    private static final long RUN_TIMEOUT_SEC = 300;
     private static final long SETUP_TIMEOUT_SEC = 0; // no limit for setup steps
 
     private final File dir;
@@ -119,9 +118,45 @@ public class Toolchain {
 
     /** Copy the bundled proot + loader (and fips stub) out of assets, executable. */
     private static void installProot(Context context) {
+        // Only copy when the app version changed: this runs on the UI thread at launch.
+        File stamp = new File(context.getFilesDir(), "assets.stamp");
+        String want = appVersion(context);
+        if (want != null && want.equals(readSmall(stamp))
+                && new File(context.getFilesDir(), "proot").length() > 100000) {
+            return;
+        }
         copyAsset(context, "proot");
         copyAsset(context, "loader");
         copyAsset(context, "fips");
+        if (want != null) {
+            try {
+                FileOutputStream out = new FileOutputStream(stamp);
+                out.write(want.getBytes(StandardCharsets.UTF_8));
+                out.close();
+            } catch (IOException ignored) {
+            }
+        }
+    }
+
+    private static String appVersion(Context context) {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String readSmall(File f) {
+        if (!f.exists()) return null;
+        try {
+            byte[] b = new byte[(int) Math.min(f.length(), 64)];
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            int n = in.read(b);
+            in.close();
+            return n <= 0 ? null : new String(b, 0, n, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static void copyAsset(Context context, String name) {
@@ -204,7 +239,7 @@ public class Toolchain {
                 dir.mkdirs();
 
                 if (!proot.exists() || proot.length() < 100000) {
-                    downloadWithRetry(PROOT_URL, proot, listener, "Downloading proot", 0, 2, null);
+                    downloadWithRetry(PROOT_URL, proot, listener, "Downloading proot", 0, 2);
                     proot.setExecutable(true, false);
                 }
 
@@ -221,7 +256,7 @@ public class Toolchain {
                     for (String url : urls) {
                         try {
                             log("Trying " + url);
-                            downloadWithRetry(url, file, listener, "Downloading Ubuntu base", 2, 13, null);
+                            downloadWithRetry(url, file, listener, "Downloading Ubuntu base", 2, 13);
                             ok = true;
                             break;
                         } catch (Exception e) {
@@ -376,19 +411,22 @@ public class Toolchain {
 
     // ───────────────────────────── running ─────────────────────────────
 
-    public Run runProgram(String source) throws IOException {
-        runDir.mkdirs();
-        File f = new File(runDir, "runner.blood");
-        writeText(f, source);
-        return proot("/root/.blood/bin/blood run /root/run/runner.blood", RUN_TIMEOUT_SEC);
-    }
-
     /** Start a program with live streaming output and an open stdin pipe. */
     public Session startProgram(String source, RunListener listener) throws IOException {
         runDir.mkdirs();
         File f = new File(runDir, "runner.blood");
         writeText(f, source);
-        Process p = buildProcess(prootCommand("/root/.blood/bin/blood run /root/run/runner.blood")).start();
+        return start("/root/.blood/bin/blood run /root/run/runner.blood", listener);
+    }
+
+    /** Run one shell command inside the Linux rootfs (used by the Terminal tab). */
+    public Session startShell(String command, RunListener listener) throws IOException {
+        runDir.mkdirs();
+        return start("export PATH=/root/.blood/bin:$PATH; cd /root/run; " + command, listener);
+    }
+
+    private Session start(String script, RunListener listener) throws IOException {
+        Process p = buildProcess(prootCommand(script)).start();
         final Session session = new Session(p);
         Thread reader = new Thread(() -> {
             String error = null;
@@ -524,7 +562,7 @@ public class Toolchain {
     // ───────────────────────────── downloading ─────────────────────────────
 
     private void downloadWithRetry(String url, File dest, Listener listener, String stage,
-                                   int from, int to, String[] lastErrorOut) throws IOException {
+                                   int from, int to) throws IOException {
         IOException last = null;
         for (int attempt = 1; attempt <= 3; attempt++) {
             try {

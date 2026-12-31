@@ -2,15 +2,25 @@
 
 An Android app that edits and runs [Blood](https://github.com/anomalyco/blood) `.blood` programs on the phone. It keeps a proot'd Ubuntu 24.04 rootfs, Clang 18 and the Blood 0.0.27 compiler inside the app's private storage.
 
-Current release: **v4.9** (versionCode 14) · Website: **https://sameer336s.github.io/blood-runner/**
+Current release: **v8.0** (versionCode 23) · Website: **https://sameer336s.github.io/blood-runner/**
 
 <p align="center">
-  <a href="https://github.com/Sameer336s/blood-runner/releases/download/v4.9/blood-runner-v4.9.apk">
-    <img alt="Download Blood Runner APK v4.9" src="https://img.shields.io/badge/Download%20APK-v4.9%20%C2%B7%20Android%208%2B%20arm64-2ea44f?style=for-the-badge&logo=android&logoColor=white">
+  <a href="https://github.com/Sameer336s/blood-runner/releases/download/v8.0/blood-runner-v8.0.apk">
+    <img alt="Download Blood Runner APK v8.0" src="https://img.shields.io/badge/Download%20APK-v8.0%20%C2%B7%20Android%208%2B%20arm64-2ea44f?style=for-the-badge&logo=android&logoColor=white">
   </a>
 </p>
 
-Also on the [Releases page](https://github.com/Sameer336s/blood-runner/releases/tag/v4.9).
+Also on the [Releases page](https://github.com/Sameer336s/blood-runner/releases/tag/v8.0).
+
+## v8.0 — Acode-style blood red UI
+
+- Header + tabs + quick tools layout, side drawer (Files / Search / Terminal / Settings), Welcome tab, overflow menu and command palette
+- Real "Open folder", find file, search in files, go to line, read only, drafts for unsaved text
+- Terminal tab also runs shell commands inside the Linux toolchain when no program is running
+- Themes: Blood Red, Blood Black, Blood Light
+- Build note: the code uses lambdas; use d8 as below (the APK shipped with this release was built with a small ASM desugarer and dx)
+
+The feature notes below this section describe older releases.
 
 ## Features
 
@@ -46,12 +56,21 @@ blood test            # inside a package with package.blood
 - **v4.7** — Added full-screen/big output, rotation support, interactive keyboard/mouse output, camera permission request, code history with restore, Undo/Redo, Save/Save as/Rename/Share, and streamed program output with a Stop button.
 - **v4.8** — Hardened startup: safe manifest orientation/config changes and a startup error screen that reports the stack trace if initialization fails.
 - **v4.9** — Fixed the startup crash on launch (toolbar view type mismatch) and improved the startup crash screen.
+- **v5.0** — Typing no longer rebuilds every tab and the file list on each keystroke. Open files and the 30-version history live in app storage files instead of SharedPreferences; camera permission is asked only when the code mentions camera/webcam; Back warns about unsaved files; Android backup is off; bundled proot/loader are copied once per app version.
+- **v5.1** — New **Blood** theme: near-black editor with crimson accents — blood-red status bar and accent, warm syntax colours, dark-red active tab, tinted borders and inputs.
+- **v5.2** — Back no longer closes the app at once: an open sidebar closes first, unsaved files still ask, and a single back only shows “Press back again to exit” (a second back within 2 s leaves).
+- **v6.0** — Mobile-first redesign: Home / Projects / Editor / Terminal / Settings screens with a bottom navigation bar; project cards and recent projects on Home; sticky Run bar, extra coding key row (brackets, arrows, tab, shift), font-size controls, find & replace, word suggestions, undo/redo; terminal screen with copy/clear/stop and stdin plus an expandable output sheet in the editor; optional AI assistant (your own OpenAI-compatible endpoint in Settings); Settings holds the toolchain setup, font size and AI settings.
+- **v7.0** — Blood Red design system (#B51226 / #E31B3D on #09090B) with four themes (Blood Red, Midnight, Dracula, Light) picked in Settings; Home gets the logo, tagline, project search and recent runs; editor gets a file explorer drawer with folders (new file/folder, move, delete), word wrap, bracket matching, word wrap + auto-save + indentation + keyboard-row preferences; coding keyboard row follows the Acode layout (TAB, CTRL, ALT, SHIFT, {} () [] <> ; : = => / \\, arrows) with working CTRL/ALT menus; terminal has sessions, command history, red/green status; Preview button shows the live output sheet.
+- **v7.1** — Acode-style cleanup: hamburger ☰ in the top bar opens the file explorer (the Files toolbar button is gone), the editor toolbar keeps only Undo / Redo / Save / Find / Preview / AI plus one ⋯ menu (Save as, Rename, Share, History); the dead language chip on Home is removed; terminal Sessions now really switches between the outputs of past runs.
+- **v7.2** — UI polish pass: one heading style for every section (11 sp, letter-spaced, accent colour), consistent 16 dp screen padding and card spacing, the font-size card merged into Editor preferences (fewer containers), one icon set in the explorer (▸ for folders, plain indented names for files, no emoji), ripple feedback on every button, and the bottom navigation hides while the keyboard is open.
+- **v7.3** — Less generic look: section headings are plain sentence case (no letter-spaced uppercase), cards and secondary buttons are flat (no borders), the bottom bar uses icon + label tabs (file, play, terminal, settings icons) instead of text only, and the home tagline is muted.
+- **v8.0** — Acode-style blood red UI: header, tabs and quick tools, a side drawer (Files / Search / Terminal / Settings), Welcome tab, overflow menu and command palette; real Open folder, find file, search in files, go to line, read-only mode and drafts for unsaved text; the terminal tab also runs shell commands inside the Linux toolchain; Blood Red, Blood Black and Blood Light themes.
 
 ## Setup / usage
 
-1. Install `blood-runner-v4.9.apk` (Android 8.0+, arm64).
-2. Open **SETUP** and tap **Download and set up**. Needs Wi-Fi; about 500 MB is downloaded into the app's private storage.
-3. Open a `.blood` file or pick **Load sample** / **Load budget app** from Explorer.
+1. Install `blood-runner-v8.0.apk` (Android 8.0+, arm64).
+2. Open the **Settings** tab (bottom bar) and tap **Download and set up**. Needs Wi-Fi; about 500 MB is downloaded into the app's private storage.
+3. Open a `.blood` file from **Projects → Open**, or start a new one from **Home → New project**.
 4. Tap **▶ Run**. Use **⛶ Full** on the output header to make output fill the screen. Type in the input bar below the output to send a line to the running program; tap the output to focus the keyboard. Programs that enable terminal mouse reporting receive taps as mouse clicks.
 5. Toolbar actions: Undo, Redo, Save (app workspace and the opened file), Save as, Rename, Share, History.
 
@@ -82,7 +101,7 @@ The APK is signed with a private release key that is not included in this reposi
 - `assets/proot`, `assets/loader`, `assets/fips` — bundled proot runtime
 - `assets/sample.blood`, `assets/budget.blood` — example Blood programs
 - `res/` — layout, drawables, colors, styles
-- `blood-runner-v4.9.apk` — built release APK
+- `blood-runner-v8.0.apk` — built release APK
 
 ## Credits
 

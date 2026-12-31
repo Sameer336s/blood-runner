@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/editor_bg</item>
-        <item name="android:statusBarColor">@color/titlebar_bg</item>
-        <item name="android:navigationBarColor">@color/activitybar_bg</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/header</item>
+        <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:colorControlActivated">@color/accent</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorBackgroundFloating">@color/surface</item>
+        <item name="android:alertDialogTheme">@style/BloodDialog</item>
+        <item name="android:popupMenuStyle">@style/BloodPopup</item>
+    </style>
+    <style name="BloodDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="android:colorBackgroundFloating">@color/surface</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+    <style name="BloodPopup" parent="android:Widget.Material.PopupMenu">
+        <item name="android:popupBackground">@color/surface</item>
     </style>
 </resources>
